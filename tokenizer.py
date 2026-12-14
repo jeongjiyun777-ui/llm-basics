@@ -51,6 +51,27 @@ def encode(tokens: list[str], vocab: dict[str, int]) -> list[int]:
     return token_ids
 
 
+def find_and_print_token(tokens: list[str], target: str) -> int:
+    """첫 번째 일치 위치를 한 번 찾고, 저장한 위치로 토큰을 출력한다."""
+    position = -1
+
+    # 처음 위치를 찾는 검색: 최악 O(n).
+    for i, token in enumerate(tokens):
+        if token == target:
+            position = i
+            break
+
+    if position == -1:
+        print("찾는 토큰이 없습니다:", target)
+        return position
+
+    # 저장된 위치로 원소를 꺼내는 접근: O(1). 출력 비용은 별개다.
+    found_token = tokens[position]
+    print("찾은 위치:", position)
+    print("찾은 토큰:", found_token)
+    return position
+
+
 def main() -> None:
     sentence = "나는 정지윤을 좋아해 나는 파이썬을 좋아해"
     words = sentence.split()
@@ -95,6 +116,9 @@ def main() -> None:
     print("한 번 병합한 단어별 토큰:", merged_words)
     print("병합 후 사전:", merged_vocab)
     print("병합 후 ID:", merged_ids)
+
+    # 병합이 끝난 뒤 검색한다. 리스트가 바뀌면 이 위치는 다시 찾아야 한다.
+    position = find_and_print_token(merged_tokens, "정")
     return None
 
 

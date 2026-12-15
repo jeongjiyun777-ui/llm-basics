@@ -30,6 +30,12 @@ def select_pair(pair_counts: dict[tuple[str, str], int]):
 
 
 def merge_pair(tokens: list[str], pair: tuple[str, str]) -> list[str]:
+    """선택한 쌍을 병합하고, 처리한 원본의 내용이 보존되는지 검사한다.
+
+    학습용 검사다. 매번 join과 슬라이스를 수행하므로 입력 토큰 길이가
+    일정할 때도 검사 포함 최악 시간복잡도는 O(n²)이다.
+    내용 보존 검사가 병합 규칙 전체의 정확성을 보장하지는 않는다.
+    """
     merged: list[str] = []
     i = 0
 
@@ -41,6 +47,10 @@ def merge_pair(tokens: list[str], pair: tuple[str, str]) -> list[str]:
             merged.append(tokens[i])
             i += 1
 
+        assert 0 <= i <= len(tokens), "처리 위치가 범위를 벗어났습니다."
+        assert "".join(merged) == "".join(tokens[:i]), "문자가 누락되거나 중복됐습니다."
+
+    assert i == len(tokens), "처리하지 않은 토큰이 남았습니다."
     return merged
 
 

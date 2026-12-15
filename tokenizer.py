@@ -29,17 +29,24 @@ def select_pair(pair_counts: dict[tuple[str, str], int]):
     return best_pair
 
 
-def merge_pair(tokens: list[str], pair: tuple[str, str]) -> list[str]:
-    """선택한 쌍을 병합하고, 처리한 원본의 내용이 보존되는지 검사한다.
+def check_content(original: list[str], merged: list[str]) -> None:
+    """병합 전후의 글자와 순서를 전체 비교 한 번으로 확인한다."""
+    assert "".join(original) == "".join(merged), "문자가 누락되거나 중복됐습니다."
+    # 검사 함수는 결과를 바꾸지 않는다. 조건 위반 시 AssertionError가 발생한다.
+    return None
 
-    학습용 검사다. 매번 join과 슬라이스를 수행하므로 입력 토큰 길이가
-    일정할 때도 검사 포함 최악 시간복잡도는 O(n²)이다.
-    내용 보존 검사가 병합 규칙 전체의 정확성을 보장하지는 않는다.
+
+def merge_pair(tokens: list[str], pair: tuple[str, str]) -> list[str]:
+    """선택한 쌍을 병합한 뒤 전체 내용을 한 번 검사한다.
+
+    토큰 길이가 일정하면 병합 O(n) + 전체 검사 O(n) = O(n)이다.
+    내용 보존 검사는 병합 경계 전체의 정확성을 보장하지는 않는다.
     """
     merged: list[str] = []
     i = 0
 
     while i < len(tokens):
+        previous_i = i
         if i + 1 < len(tokens) and (tokens[i], tokens[i + 1]) == pair:
             merged.append(tokens[i] + tokens[i + 1])
             i += 2
@@ -47,10 +54,13 @@ def merge_pair(tokens: list[str], pair: tuple[str, str]) -> list[str]:
             merged.append(tokens[i])
             i += 1
 
+        # 반복 중에는 위치와 진행 여부만 가볍게 검사한다.
         assert 0 <= i <= len(tokens), "처리 위치가 범위를 벗어났습니다."
-        assert "".join(merged) == "".join(tokens[:i]), "문자가 누락되거나 중복됐습니다."
+        assert i > previous_i, "처리 위치가 앞으로 이동하지 않았습니다."
 
     assert i == len(tokens), "처리하지 않은 토큰이 남았습니다."
+    # 전체 비교는 while 밖에서 딱 한 번 수행한다.
+    check_content(tokens, merged)
     return merged
 
 
